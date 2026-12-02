@@ -1,6 +1,6 @@
 ---
 name: catagent
-description: Compute catalyst adsorption energies (metal, bimetallic, high-entropy alloy, rutile oxide surfaces) with a machine-learned interatomic potential through CatAgent (https://catagent.schoung.com). Two modes - (1) remote, call the public CatAgent HTTP API and let ccel-mace run MACE/UMA, (2) local, import the vetted catagent_harness.py next to your own MACE install. Triggers - /catagent, "adsorption energy", "흡착 에너지", "binding energy on Pt", "site scan", "HEA OH", "rutile cus", "coverage series", "CO on Cu facets", "catagent"
+description: Compute catalyst adsorption energies (metal, bimetallic, high-entropy alloy, rutile oxide surfaces) with a machine-learned interatomic potential through CatAgent (https://catagent.schoung.com). Two modes - (1) remote, call the public CatAgent HTTP API and let ccel-mace run MACE/UMA, (2) local, a lite catagent_harness.py (pure-metal surfaces, gas-phase references, MACE-MP-0 small) next to your own MACE install. Triggers - /catagent, "adsorption energy", "흡착 에너지", "binding energy on Pt", "site scan", "HEA OH", "rutile cus", "coverage series", "CO on Cu facets", "catagent"
 ---
 
 # CatAgent skill
@@ -19,9 +19,13 @@ adsorption energies in about 1 to 4 minutes, not publication-grade DFT.
 | Mode | When | What you need |
 |---|---|---|
 | **Remote** (default) | You have internet and no MLIP installed | `curl` only. Compute runs on ccel-mace (16-core CPU). One job at a time, 6 min hard cap. |
-| **Local** | User has `mace-torch` (or `fairchem-core`) installed and wants to keep data local | `catagent_harness.py` from this folder, `ase >= 3.23`, `mace-torch` |
+| **Local (lite)** | User has `mace-torch` installed, wants to keep data local, and the system is a pure metal | lite `catagent_harness.py` from this folder, `ase >= 3.23`, `mace-torch` |
 
-Both modes use the same harness API (section 3), so a script written for one runs in the other.
+The lite harness implements the pure-metal subset of the harness API (section 3) with
+the same function names, so a pure-metal script with `scheme="gas"` runs in both modes.
+Alloy, high-entropy alloy and rutile oxide surfaces, the `che` reference scheme,
+`ontop_scan`, `sabatier_activity`, `free_energy_correction`, `mace-medium` and `uma-s`
+run in remote mode only.
 
 ## 1. Remote mode: HTTP API
 
@@ -37,7 +41,7 @@ curl -s https://catagent.schoung.com/api/plan \
   -d '{"message": "Pt(111)에서 CO 흡착 에너지를 ontop, bridge, fcc, hcp site별로 비교해줘.", "model": "openai/gpt-6-luna"}'
 ```
 
-Response: `{"parsed": {"status": "spec"|"need_clarification", "tags": {...}, "spec": {...}}, "raw": "...", "usage": {...}}`.
+Response: `{"parsed": {"status": "spec"|"need_clarification", "tags": {...}, "spec": {...}}, "usage": {...}}`.
 If `status` is `need_clarification`, ask the user the listed `questions` and call `/api/plan` again with the answer appended to the message.
 Keep the whole `spec` object; every later stage takes it.
 
@@ -112,17 +116,20 @@ Files under `/live/<runId>/` (structure.png, structure.extxyz, results.json, res
 - No NEB, no molecular dynamics, no cells beyond 4x4x4, no `steps > 80`. The static auditor rejects these.
 - Report every energy with its sign convention and `fmax_final`. Demo-grade means fmax 0.1 eV/A on a 36-atom slab.
 
-## 2. Local mode
+## 2. Local mode (lite harness)
 
 ```bash
-pip install ase mace-torch          # or: pip install fairchem-core for UMA
+pip install ase mace-torch
 cp skills/catagent/catagent_harness.py ./
 python my_script.py                 # my_script.py imports from catagent_harness
 ```
 
-`catagent_harness.py` in this folder is the server copy with the MLIP fixed to
-`mace-small`. Edit the `_MLIP_KEY` line at the top to `mace-medium` or `uma-s`.
-Set `CATAGENT_PREVIEW=1` in the environment to run with a null calculator (structure check only, no MLIP download).
+`catagent_harness.py` in this folder is a lite version, not the server copy. It covers
+`build_slab` (pure fcc, hcp, bcc metals), the `ontop`, `bridge`, `fcc`, `hcp` sites,
+`adsorption_energy`, `site_scan`, `gas_energy`, `reference_energy` (gas scheme only),
+`relax` and `save_structure`, with MACE-MP-0 small on CPU. Functions that exist only on
+the server raise `NotImplementedError` with a pointer to remote mode. To plug in another
+ASE calculator, replace the body of `get_calculator()`.
 
 ## 3. Harness API (the only imports a script may use)
 
