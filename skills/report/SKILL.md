@@ -1,6 +1,6 @@
 ---
 name: report
-description: 연구 결과(csv, json, 로그, 구조 파일, 기존 그림)를 여러 스킬(design2html, matplotlib-scientific, blender-atom-render, ko-writing)로 조합해 단일 파일 HTML 리포트 하나로 만드는 오케스트레이션 스킬. 계획 > 툴 리스팅 > 재료 리스팅 > 분석 > 생산 > 합체 > audit > 문체 정제 순서로 가고, 재료 생산과 이미지 검수는 sonnet subagent에 맡긴다. Triggers - /report, html 리포트 만들어, 결과 정리해서 리포트, report html, 벤치 결과 리포트, 실험 결과 html로, 중복 제거, 같은 내용이 두 번 나온다, 이거 지워도 되지 않냐, redundant (redundancy-remove.md, 2026-10-21 흡수).
+description: 연구 결과(csv, json, 로그, 구조 파일, 기존 그림)를 여러 스킬(design2html, matplotlib-scientific, blender-atom-render, writing)로 조합해 단일 파일 HTML 리포트 하나로 만드는 오케스트레이션 스킬. 계획 > 툴 리스팅 > 재료 리스팅 > 분석 > 생산 > 합체 > audit > 문체 정제 순서로 가고, 재료 생산과 이미지 검수는 sonnet subagent에 맡긴다. Triggers - /report, html 리포트 만들어, 결과 정리해서 리포트, report html, 벤치 결과 리포트, 실험 결과 html로, 중복 제거, 같은 내용이 두 번 나온다, 이거 지워도 되지 않냐, redundant (redundancy-remove.md, 2026-10-21 흡수).
 user-invocable: true
 argument-hint: "<결과 폴더 또는 질문> [--style openai|apple|...] [--out <path.html>]"
 ---
@@ -9,8 +9,14 @@ argument-hint: "<결과 폴더 또는 질문> [--style openai|apple|...] [--out 
 
 여러 스킬을 순서대로 묶어 **단일 파일 HTML 리포트** 하나를 만든다. 메인 세션은
 계획과 판단만 하고, 시간이 드는 생산(그림 스크립트, 렌더, 이미지 검수, 문체 교정)은
-sonnet subagent에 나눠 준다. 실전 원형은 `165_SDL_현황/002_feature_bench`
-(scripts/build_report.py, fig_*.py, render_ligands.sh)이다.
+sonnet subagent에 나눠 준다. 실전 구성은 scripts/build_report.py, fig_*.py, render script이다.
+
+## 하위 스킬
+
+| 요청 | 파일 |
+|---|---|
+| 리포트에 메모나 코멘트를 달 수 있게, 메모 반영 ("코멘트 달게", "메모 읽어", "코멘트 반영") | `comment/SKILL.md`를 읽고 `comment/memo_ui.py`를 쓴다 |
+| 중복 제거 ("같은 내용이 두 번 나온다") | `redundancy-remove.md` |
 
 ## 단계 (순서 고정, 건너뛰기 금지)
 
@@ -23,15 +29,29 @@ sonnet subagent에 나눠 준다. 실전 원형은 `165_SDL_현황/002_feature_b
 | 4 생산 | subagent x N (sonnet) | 그림 svg, 렌더 png, 표 csv. 각 산출물은 audit 결과와 함께 반환 |
 | 5 합체 | main | `scripts/build_report.py` -> `<name>_report.html` |
 | 6 audit | main + subagent(이미지 읽기) | 정적 검사 + Playwright + 스크린샷 검수 |
-| 7 문체 정제 | subagent(ko-writing) -> main 반영 | 입니다체 통일, AI체 제거, 캡션과 본문 분리 재확인 |
+| 7 문체 정제 | subagent(writing) -> main 반영 | 입니다체 통일, AI체 제거, 캡션과 본문 분리 재확인 |
 
 각 단계가 끝나면 한 줄로 사용자에게 보고한다. 단계 4의 subagent 배치는 띄우기 전에
 "무엇을 몇 개" 한 줄 보고 (글로벌 background 보고 규칙).
 
+## 글쓰기 스킬 필수 사용 (2026-10-27 사용자 지시, 모든 단계에 적용)
+
+리포트의 글은 이 스킬이 혼자 쓰지 않는다. 문장을 쓰는 단계(0 계획, 3 분석 불릿, 5 합체의 텍스트 상수, 7 문체 정제)마다 아래 스킬을 먼저 읽고 그 규칙으로 쓴다. 한 단계라도 건너뛰면 자기 서술, 한자어 조어, 비유가 들어간다.
+
+- 한국어 본문과 캡션: `writing` (ko-prose.md, fluent-korean.md, humanreadable.md). 자평, 비유, 가운뎃점, 줄표, 자기 서술 금지.
+- 영어 논문 문단: `paper` (style.md, sections.md) + `fluent_english` 호출.
+- 계산 Results와 Methods: `computational-section-writing` (원칙 A-K: 이름은 역할로, 괄호는 수치만, 첫 문장은 To, 비교는 두 값, 결과 뒤 판독 문장).
+- 용어: `writing/domain-terms.md`. 분야 용어는 영어 원어로 쓴다 (agglomeration, calcination, co-impregnation, active site, coordination number, MLIP).
+
+금지어 (2026-10-27 사용자 지시):
+- "빈자리". 확보하지 못한 데이터나 figure는 "미확보"로 쓴다 (`[미확보: 반응 차수]`).
+- 자기 서술 문장. "무엇을 근거로 무엇을 적는다", "기존 원고는 참조하지 않는다", "배치 근거:", "흐름 비교:" 류. 결론과 근거만 남긴다.
+- 기존 금지어(무너, 엉뚱, 폭발, 치솟, 핵심, 격차)는 6단계 정적 검사에 그대로 있다. "빈자리"와 "적는다", "표시한다"로 끝나는 자기 서술 문장을 같은 검사에 추가한다.
+
 ## less-talk 규칙 (2026-09-17 사용자 지시, 모든 리포트에 기본 적용)
 
 독자는 결정하려고 읽는다. 문장, 라벨, 범례 항목 하나하나가 주의력을 쓴다. 지우면 독자의
-다음 행동이 바뀌는 것만 남긴다. `~/.claude/skills/ko-writing/humanreadable.md` section 7(예전 less-talk)의 Reports와 Figures
+다음 행동이 바뀌는 것만 남긴다. `~/.claude/skills/writing/humanreadable.md` section 7(예전 less-talk)의 Reports와 Figures
 절이 원문이며, 여기서는 build_report.py에 박아 넣을 형태로 적는다.
 
 - **섹션 = 헤드라인 1문장 + 불릿 최대 3개 + 그림 1개.** 헤드라인은 결정(채택, 폐기, 통과)을
@@ -43,9 +63,14 @@ sonnet subagent에 나눠 준다. 실전 원형은 `165_SDL_현황/002_feature_b
   불릿에서 빼고, 불릿에 쓴 수치는 해석 블록에서 뺀다.
 - **표는 기본 heatmap + 접힘.** 수치 열은 열별 min/max로 셀 배경(좋음 초록 #a8dbb5, 나쁨
   붉음 #f4b6b6). "낮을수록 좋음"이 기본, Spearman/AUROC/coverage/이득/엔트로피 열은 반대.
-  독자가 결정에 쓰는 표(king 표) 하나만 펼쳐 둔다. 나머지는 그림으로 바꾸거나 접는다.
-- **표마다 그림 하나.** 표가 있는 절에는 같은 데이터의 그림이 표 위에 먼저 온다. 그리드
-  스윕은 heatmap(imshow + 셀 숫자), 조건 비교는 막대, 스케일과 곡선은 log-x 선, 보정은
+  독자가 결정에 쓰는 표(king 표)는 그 값을 보여 주는 그림이 없을 때만 하나 둔다. 나머지는 그림으로 바꾼다.
+- 🚫 **같은 데이터를 그림과 표로 두 번 싣지 않는다 (2026-11-20 사용자 지시, 금지).** 그림이 값을 보여 주면
+  (셀 숫자가 든 heatmap, 막대, 산점도) 그 값의 표는 만들지 않는다. 접어서 넣는 것도 금지다.
+  "전체 값 표", "부록 표"도 같은 금지 대상이고, 전체 값은 csv 파일로 둔다.
+  표를 쓰는 경우는 그림으로 옮길 수 없는 내용뿐이다 (정의, 설정, 범주 목록).
+  예전 규칙 "표마다 그림 하나"는 폐기한다. 그 규칙이 그림과 표의 중복을 만들었다.
+  build 전에 `table(` 호출마다 "이 값을 보여 주는 그림이 있는가"를 확인하고, 있으면 표를 지운다.
+- 그림 종류: 그리드 스윕은 heatmap(imshow + 셀 숫자), 조건 비교는 막대, 스케일과 곡선은 log-x 선, 보정은
   reliability curve. 그림 토글은 쓰지 않는다. 변형은 heatmap 한 장이나 접힌 블록으로.
 - **그림 텍스트는 초안의 절반.** 축 제목 4단어 + 단위, 범례는 축 밖(오른쪽 또는 아래),
   데이터 영역 안 금지. 값 주석은 그 값이 결정일 때만. 세트와 모델 이름은 짧은 코드로 쓰고
@@ -54,16 +79,18 @@ sonnet subagent에 나눠 준다. 실전 원형은 `165_SDL_현황/002_feature_b
 - **검사**: matplotlib audit 통과 후 PNG를 Read로 열어 눈으로 확인(Playwright가 `@` 경로에서
   멈추면 `fig.savefig(png)`로 대체). HTML은 절마다 `ul.lead li` 3개 이하, 펼쳐진 `<table>`
   1개 이하를 정적 검사에 넣는다.
-- 구현 예: `168_MLIP_Router/report/build_v4_section.py`의 `table()`(heatmap + details),
+- 구현 예: build script의 `table()`(heatmap + details),
   `fig()`(svg 인라인), `HEAD` dict(절별 헤드라인과 불릿) + 끝의 less-talk 후처리 regex.
 
 ## 0. 계획: 메시지 계층 먼저
 
 리포트는 질문에서 시작한다. 코드 짜기 전에 `report_plan.md`에 다음을 적는다.
 
-- 주질문 하나와 하위 질문 2~3개. 001/002 리포트 형식: "무엇을 가장 잘 보는 feature와 모델은 무엇인가".
+- 주질문 하나와 하위 질문 2~3개. 형식 예: "무엇을 가장 잘 보는 feature와 모델은 무엇인가".
 - 섹션 계층 (기본 골격, 필요하면 줄이되 순서는 유지):
-  1. 요약 (불릿 4~6개, 각 불릿 아래 근거 수치) + 표 1 (king 표)
+  1. 요약 (불릿 최대 4개, 2026-11-20 사용자 지시). 불릿마다 결론 문구 하나를 `<span class="hl">`로 강조하고
+     그 뒤에 근거 수치 한 문장. 강조 문구만 이어 읽어도 결론이 되어야 한다. 계산 범위, 진행 상황,
+     이전 자료와의 비교는 요약에 넣지 않는다. 내부 code(model, block 이름)와 파일 이름도 넣지 않는다.
   2. 질문과 설계 (데이터 표, 대상 구조 렌더 Figure 1, 세트와 모델)
   3. 결과 (하위 질문 순서대로. figure 하나 + 그 아래 본문 불릿 하나)
   4. 흥미로운 결과 (축별 계층 불릿: 데이터셋별, 모델별, feature별)
@@ -83,8 +110,8 @@ sonnet subagent에 나눠 준다. 실전 원형은 `165_SDL_현황/002_feature_b
 | design2html | 페이지 토큰, 레이아웃, self-check | 장식 border 금지, `word-break:keep-all`, 텍스트 max-width 금지, 최소 13.5px, 회색 글씨 #5a6573보다 연하게 금지, 외부 리소스 0, 가로 스크롤 0, 화학식 `<sub>` |
 | matplotlib-scientific | svg 그림 | FontProperties 전부, legend 밖, `audit()` 겹침과 프레임 밖 검사, `svg.fonttype='none'` |
 | blender-atom-render | 구조 렌더 | 프로세스당 파일 1개, 순차, 원소 범례 256px, ballradius 1.0 |
-| ko-writing | 한국어 문체 | 입니다체 통일, 가운뎃점과 엠대시 금지, 자평 수식어 금지, "절 n" 대신 "section n" |
-| ko-writing (bullets.md) | 본문 계층 불릿 | 한 불릿 한 주장, 2단계까지, 최상위만 읽어도 논지 |
+| writing | 한국어 문체 | 입니다체 통일, 가운뎃점과 엠대시 금지, 자평 수식어 금지, "절 n" 대신 "section n" |
+| bulletization | 본문 계층 불릿 | 한 불릿 한 주장, 2단계까지, 최상위만 읽어도 논지 |
 | paper (캡션 규칙) | 캡션 | 캡션은 그림 설명만, 수치와 해석은 본문 불릿, 방법은 Methods |
 
 스타일 스펙은 design2html의 built-in 이름 하나로 고른다(기본 openai). 사용자가 스타일을
@@ -112,6 +139,12 @@ sonnet subagent에 나눠 준다. 실전 원형은 `165_SDL_현황/002_feature_b
 - 주장 하나마다 확인 스크립트 한 줄을 돌린다 (예: "XPhos의 NMR 값이 나머지 밖"이면
   groupby로 실제 값을 뽑는다). 확인 안 된 주장은 지운다.
 - 흥미로운 결과는 축별로 모은다. 축은 데이터의 자연 축(데이터셋, 모델, feature, 조건).
+- **비교 기준 동일 (2026-11-07 사용자 지시, MANDATORY).** 한 그림, 한 표, 한 문장 안에서
+  비교하는 숫자는 모델(체크포인트와 task), 에너지 종류(전자 에너지 또는 같은 진동 처리의
+  자유 에너지), 0점(기준 상태와 기체 에너지), 계산 설정(셀, 고정층, fmax)이 전부 같아야
+  한다. 하나라도 다르면 비교 문장을 쓰지 않는다. 빠진 쪽을 계산해서 맞추거나, 둘 다
+  있는 기준으로 내려서 비교한다. 리포트 본문에 "비교 기준: ..." 한 줄을 figure마다
+  적는다. 사고 사례: Route 1은 G, Route 4는 E로 같은 리포트에 올림(2026-11-07).
 
 ## 4. 생산: subagent 분배
 
@@ -136,7 +169,7 @@ sonnet subagent에 그림 스크립트 작성과 실행을 맡긴다. 한 subage
 
 ## 5. 합체: build_report.py
 
-002의 `scripts/build_report.py`를 복사해서 시작한다. 구조:
+이전 리포트의 `scripts/build_report.py`를 복사해서 시작한다. 구조:
 
 - `svg(name)`: svg 인라인, 주석과 metadata 제거, 좌표 소수 2자리로 절단
 - `png(name, width)`: PIL 리사이즈 + quantize(255) + base64
@@ -144,7 +177,7 @@ sonnet subagent에 그림 스크립트 작성과 실행을 맡긴다. 한 subage
 - `figbox(id, dims, variants, caption)`: 버튼 그룹 + `.fv[data-key]` 변형 + `fvSync` JS
 - `cap(n, text)`: `<b>Figure n.</b> 설명`
 - `table(headers, rows)`: 첫 열 좌측, 나머지 가운데
-- 폰트: Inter latin woff2 base64 (`001_flexcat/repro/inter_latin.b64` 재사용)
+- 폰트: Inter latin woff2 base64 (base64 파일 하나를 재사용)
 - 텍스트 블록은 전부 파이썬 리스트 상수(SUMMARY, R21, ...)로 두어 7단계에서 통째로 교체 가능하게
 
 출력 파일 이름은 ASCII (`<name>_report.html`). 프로젝트 루트에 두고 figures/와 scripts/는 옆에.
@@ -159,7 +192,10 @@ sonnet subagent에 그림 스크립트 작성과 실행을 맡긴다. 한 subage
 - 외부 `src`/`<link>` 0
 - 가운뎃점, 엠대시 0. 한다체 종결 0 (입니다체 문서일 때)
 - 금지어(무너, 엉뚱, 폭발, 치솟, 핵심, 격차) 0
-- 제목 전수: 질문형, 접속사 시작, 서술문, 수량 접미사 없음. **섹션 제목은 보고서식 명사구로만** (2026-09-17 사용자 지적, 반복 실수). 금지 예: "이 문서의 위치", "선행 연구가 끝낸 지점", "오차 바닥은 누가 정하는가", "DFT 없이 c를 맞출 수 있는가". 대신 "연구 개요", "선행 연구", "기울기 c의 예측 가능성", "공통 잔차의 분포". 질문은 본문 첫 문장에 쓰고 제목에는 쓰지 않는다. check_html.py의 `bad headings`가 잡는다 (200_what_mlip_learned/scripts/check_html.py).
+- 제목 전수: 질문형, 접속사 시작, 서술문, 수량 접미사 없음. **섹션 제목은 보고서식 명사구로만** (2026-09-17 사용자 지적, 반복 실수). 금지 예: "이 문서의 위치", "선행 연구가 끝낸 지점", "오차 바닥은 누가 정하는가", "DFT 없이 c를 맞출 수 있는가". 대신 "연구 개요", "선행 연구", "기울기 c의 예측 가능성", "공통 잔차의 분포". 질문은 본문 첫 문장에 쓰고 제목에는 쓰지 않는다. check_html.py의 `bad headings`가 잡는다.
+  - 2026-11-20 재발 사례 (check를 돌리지 않아서 나감): "세 축을 한 그림에", "리간드 사이에 정보가 얼마나 공유되는가 (model 없이)", "원자별 embedding을 리간드 하나의 vector로 만드는 방법", "빈칸과 다음 계산", 절 번호 "5b", "5c". 고친 것: "세 축 종합", "리간드 사이의 정보 공유", "원자별 embedding의 저장 형태", "미확보 항목과 후속 계산", 번호는 1부터 정수.
+  - 제목 금지 형태: 콜론, 괄호, 물음표, 조사로 끝나는 말("~에", "~로"), "~는가", "~는 방법", 쉼표로 이은 설명, 20자 초과, "5b" 같은 덧붙인 번호. 설명은 본문 첫 문장으로 보낸다.
+  - 이 검사는 따로 돌리는 check에만 두지 않는다. **build script 안에 넣어 위반이면 빌드가 실패하게 한다** (`<h2>`, `<h3>` 전수). 절을 나중에 끼워 넣을 때도 번호를 다시 매긴다.
 - less-talk: 절마다 헤드라인 1개와 `ul.lead li` 3개 이하, `<details>` 밖의 `<table>` 1개 이하,
   수치 열이 있는 표는 셀 배경색 있음, 그림 범례가 axes 안에 없음
 - 화학식 평문 숫자 없음
@@ -173,15 +209,55 @@ Playwright 검사 (`templates/pw_check.py` 복사):
 
 실패 항목은 고치고 6단계를 처음부터 다시 돈다.
 
+### 독자 이해 검사 (2026-12-10 사용자 지시, 하드 게이트)
+
+그림과 caption을 독자가 설명 없이 알아볼 수 있는지 haiku가 대강 보고 판단한다. 사고 사례: 눈금 이름을
+"ARK 1, n2n 1", "l up to 1"로 적어 사용자가 "1이 뭔지 알아볼 수 없다"고 지적했다.
+
+- 언제: 그림을 새로 넣었거나 고친 빌드마다, 사용자에게 보고하기 전. hook
+  `~/.claude/hooks/report-comprehension-check.py`가 `build_*report*.py` 실행 뒤에 이 검사를 하라고 알린다.
+- 방법: Agent 하나(model `haiku`)에 그 그림들의 PNG 경로와 caption만 준다. 프로젝트 맥락, 내부 용어 설명은 주지 않는다.
+  그림마다 아래 세 항목을 예/아니오와 문제 낱말로 받는다.
+  1. 축 이름, 눈금 이름, 범례 항목을 설명 없이 알아볼 수 있는가
+  2. 뜻을 모르는 약어, 내부 code, 무엇의 값인지 알 수 없는 수가 있는가
+  3. 그림과 caption만 보고 그림의 결론 한 문장을 말할 수 있는가
+- "아니오"가 하나라도 있으면 그림이나 caption을 고치고 다시 검사한다. 통과 전에는 "완성"이라고 보고하지 않는다.
+- 눈금과 범례 이름 규칙: 문제는 약어가 아니라 **맥락이 없는 것**이다 (사용자: "ARK 같은 거 써도 돼. full name 굳이 안 써도 돼.
+  맥락이 없는 것만 화가 나"). 짧은 이름을 그대로 쓰고 풀어 쓴 긴 문구로 바꾸지 않는다
+  ("Embedding degrees 0, 1 only"는 과함, "L = 0, 1"이면 된다). 대신 다음을 지킨다.
+  - 수에는 그것이 무엇의 값인지 붙인다 ("ARK 1" 금지, "ARK weight 10").
+  - 약어와 기호는 caption 한 문장이나 scheme에서 한 번 정의한다 ("ARK와 N2N은 Figure 1의 loss 두 항, L은 embedding의 degree").
+  - 기준 설정이 무엇인지와 나머지 행이 거기서 무엇을 바꿨는지를 caption에 적는다.
+
+### 기준선 필수 (2026-12-10 사용자 지시)
+
+성능을 보여 주는 모든 그림에는 비교 기준이 같이 있어야 한다. 사용자: "모든 plot에는 baseline, teacher가 필수".
+- distillation이나 model 비교 report: 오차 그림마다 baseline(distillation 없는 실행)과 teacher(도달 목표) 수준을 선이나 점으로 넣는다.
+  한 그림에만 넣고 나머지에서 빼지 않는다. 그 밖의 report도 같은 원칙으로 기준 model과 목표 값을 넣는다.
+- 기준선을 넣으면 축 범위가 넓어져 실행 사이의 작은 차이가 좁게 보인다. 이것은 숨기지 않는다. 확대가 필요하면 그림을 따로 둔다.
+- training loss처럼 기준 값이 정의되지 않는 그림은 예외이고, 그 사실을 보고에 적는다.
+- **기준 대비 변화율(%)만 그린 그림은 넣지 않는다 (2026-12-11 사용자 지시).** 사용자: "에러 체인지를 보면 어떡하니? 에러가 어디서
+  어떻게 떨어졌는지가 더 중요하지". 두 실행의 차이는 절대 오차 곡선 두 개를 같은 축에 그려서 보여 주고, 변화율은 본문 수치로만 적는다.
+
+### 좋아지는 방향 화살표 (2026-12-10 사용자 지시)
+
+MAE, error, loss처럼 한쪽이 좋은 값인 축에는 좋아지는 방향을 화살표와 "Better"로 표시한다.
+- 축 밖에 둔다 (세로축이면 오른쪽 아래의 아래 방향 화살표, 가로축이면 위쪽의 왼쪽 방향 화살표). 데이터를 가리지 않는다.
+- 클수록 좋은 축(accuracy, Spearman, coverage)은 반대 방향으로 그린다. 좋고 나쁨이 없는 축에는 넣지 않는다.
+- 구현 예: fig_common.py에 `better_arrow(ax, "down" | "left")` 함수를 둔다.
+  audit의 frame overflow 검사에서 이 글자는 gid `outside`로 제외한다.
+
 ## 7. 문체 정제
 
+이 단계는 글쓰기 스킬을 실제로 적용하는 자리다. `writing`(한국어), `paper`(영어 논문 문단), `computational-section-writing`(계산 Results)을 건너뛰고 직접 고치지 않는다.
+
 - 텍스트 상수(SUMMARY, R2x, INTERESTING, METHODS, LIMITS, 캡션)를 md 하나로 뽑아
-  ko-writing subagent에 준다. 지시: "ko-prose.md와 fluent-korean.md 전문 적용, 수치와
+  writing subagent에 준다. 지시: "ko-prose.md와 fluent-korean.md 전문 적용, 수치와
   파일 이름은 바꾸지 말 것, 반환은 같은 구조의 md".
 - 돌아온 텍스트를 diff로 보고 수치가 바뀐 줄이 있으면 되돌린다.
 - 반영 후 6단계 정적 검사만 다시 돈다.
 - **용어 검사 (2026-09-17 사용자 지시, 필수).** 문체 교정과 별도로 subagent(sonnet) 한 번 더.
-  같은 md와 `~/.claude/skills/ko-writing/domain-terms.md`를 주고 "분야에서 영어로 부르는 개념을
+  같은 md와 `~/.claude/skills/writing/domain-terms.md`를 주고 "분야에서 영어로 부르는 개념을
   억지 한국어로 옮긴 말(규약, 범함수, 의사퍼텐셜, 묶음, 판정, 처방 등)을 전부 찾아 사전의 오른쪽
   열 말로 바꿔라. 사전에 없어도 도메인 사람이 안 쓰는 번역어면 영어 용어로. 수치와 f-string은
   손대지 말 것"으로 지시한다. 사용자가 지적한 사례: "라벨 규약이 다른" -> "functional이 다른",
@@ -202,8 +278,24 @@ audit 통과 항목, 비용(로컬이면 0). 스크린샷은 붙이지 않는다
 - 캡션에 해석 넣기. "Figure n."은 설명만.
 - 한 파일에 en/ko 병기 요구가 없으면 한국어 단일로. 병기는 사용자가 말했을 때만.
 - audit 실패 상태로 "완성" 보고.
+- 글쓰기 스킬(`writing`, `paper`, `computational-section-writing`) 없이 본문이나 캡션을 쓰기. 텍스트가 있는 모든 단계에서 먼저 읽는다.
+- "빈자리"라는 말. "미확보"로 쓴다.
+- 자기 서술 문장("적는다", "표시한다", "배치 근거", "흐름 비교").
 
-## HTML 리포트 실전 규칙 (2026-09-22, PdPt/ceria 리포트에서 확립)
+## HTML 리포트 실전 규칙
+
+- **아래첨자 표기를 그림 전체에서 하나로 쓴다 (2026-10-21 사용자 지적).** matplotlib 라벨은
+  `E$_{vac}$`처럼 쓴다(`mathtext.default = regular`라 본문과 같은 Arial로 나옴). `$_\mathrm{vac}$`는
+  svg에서 DejaVu Sans로 떨어져 한 리포트 안에서 그림마다 글꼴이 달라진다. 그림을 다시 그린 뒤
+  `grep -rl DejaVu figures/`가 비어 있어야 출고한다. 그림 하나를 고쳤다고 끝내지 말고 같은
+  표기를 쓰는 스크립트를 전수 grep한다.
+- **그림 텍스트를 줄인다.** 눈금 라벨은 두 줄 이하의 짧은 명사구(`lattice O in CeO$_2$`, `O on PdPt`),
+  개수(n)는 눈금에 쓰지 않고 json에 둔다. 범례는 대상 이름만(`small`, `large`), "(left half)" 같은
+  설명은 캡션으로 보낸다. 패널마다 xlabel이 눈금과 같은 말을 반복하면 지운다.
+- **바이올린은 꼬리까지 그린다.** KDE를 관측 범위에서만 계산하면 양 끝이 잘린다. 범위를
+  bandwidth의 3배만큼 넓히고 y축도 그 범위에 맞춘다.
+- **같은 데이터를 상수만 옮겨 다시 그린 패널을 만들지 않는다.** G = E + 상수 같은 그림은
+  원래 그림의 축에 한 줄로 표시하거나 캡션 한 문장으로 대신한다.
 
 - **그림 스크립트를 고쳤으면 build를 다시 돌린다.** HTML은 SVG를 빌드 시점에 인라인하므로
   figure만 재생성하면 화면은 그대로다. 사용자가 "안 바뀌었다"고 말하기 전에 재빌드한다.
@@ -211,6 +303,10 @@ audit 통과 항목, 비용(로컬이면 0). 스크린샷은 붙이지 않는다
 - **회색 note 박스는 그 박스가 설명하는 그림 바로 아래에, 섹션당 1개.** 박스 2개가 연달아
   붙으면 병합하고 불릿을 줄인다. Blender 렌더처럼 설명이 캡션으로 끝나는 그림은 예외.
 - **섹션 안 순서는 렌더 먼저, 그 렌더를 해석한 플롯 나중.** 독자는 구조를 본 다음에 분석을 읽는다.
+- **요약 박스는 예외로 불릿마다 강조 1개 (2026-11-20).** 그 밖의 박스는 아래 규칙대로 1개.
+- **버튼의 JS 함수 이름에 `lang`, `name`, `title`, `id` 같은 HTML 요소 속성 이름을 쓰지 않는다 (2026-11-20 사고).**
+  inline `onclick`에서는 요소의 속성이 먼저 잡혀 "lang is not a function"이 된다. `setLang`처럼 쓴다.
+  버튼을 넣었으면 Playwright로 실제 클릭을 시험한 뒤 보고한다.
 - **강조는 `<span class='hl'>`(bold + `#b3261e`) 하나로, 박스당 최대 1개.** 두 개를 쓰면 둘 다
   안 읽힌다. f-string 안에서는 작은따옴표로 쓴다.
 - **그림이 이미 보여 주는 표는 옆에 두지 말고 지운다.**
@@ -223,5 +319,5 @@ audit 통과 항목, 비용(로컬이면 0). 스크린샷은 붙이지 않는다
   지적).** 새 데이터가 들어오면 같은 관측량을 다룬 옛 절이 밀려나는데, 추가만 하고 옛 절을
   두면 독자가 같은 결과를 두 번 읽는다. 실사례: 궤적 1개짜리 MD 절(Figure 2장, 표 1개)이
   seed 30개 절 바로 위에 남아 있었다. 추가와 제거는 한 묶음이다.
-- 어려운 한자어 검사를 문체 정제(7단계)에 포함한다. `ko-writing/domain-terms.md`의
+- 어려운 한자어 검사를 문체 정제(7단계)에 포함한다. `writing/domain-terms.md`의
   "어려운 한자어" 표 왼쪽 열을 전수 grep.
