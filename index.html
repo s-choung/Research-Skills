@@ -3,556 +3,243 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Research-Skills</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<title>Research-Skills | Claude Code and Codex skills for research</title>
+<meta name="description" content="Skills, agents and commands for paper writing, figures, documents and atomistic computing with Claude Code and Codex">
+<link rel="icon" href="data:,">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 <style>
 :root {
-  --color-void: #000000;
-  --color-fog-border: #e5e7eb;
-  --color-chalk: #f1f1f1;
-  --color-graphite: #666666;
-  --color-ash: #8f8f8f;
-  --color-canvas: #ffffff;
-  --font: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --radius-cards: 6.08px;
-  --radius-pill: 9999px;
-  --radius-soft: 40px;
-  --max-w: 1200px;
+  color-scheme: light;
+  --primary-color: #072b61; --lime: #8dc63f; --orange: #ff6c0f;
+  --text-primary: #14243d; --text-secondary: #314b48; --text-muted: #63756f;
+  --bg-primary: #fdfefb; --bg-card: #f7faf5; --border-light: #d6dfd4;
 }
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  background: var(--color-canvas);
-  color: var(--color-void);
-  font-family: var(--font);
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
+[data-theme="dark"] {
+  color-scheme: dark;
+  --primary-color: #8dc63f;
+  --text-primary: #edf3e8; --text-secondary: #bdcdbd; --text-muted: #899d8d;
+  --bg-primary: #07120f; --bg-card: #10271f; --border-light: #244638;
 }
-
-nav {
-  height: 64px;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 32px;
-  max-width: var(--max-w); margin: 0 auto;
-  border-bottom: 1px solid var(--color-fog-border);
-}
-.nav-brand {
-  font-size: 16px; font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--color-void); text-decoration: none;
-}
-.nav-right { display: flex; align-items: center; gap: 16px; }
-.nav-right a {
-  font-size: 14px; font-weight: 500;
-  color: var(--color-void); text-decoration: none;
-}
-.nav-right a:hover { text-decoration: underline; }
-.lang-toggle {
-  font-size: 13px; font-weight: 500;
-  color: var(--color-graphite); background: transparent;
-  border: 1px solid var(--color-fog-border);
-  border-radius: var(--radius-pill);
-  padding: 5px 12px; cursor: pointer;
-  transition: all 0.15s;
-}
-.lang-toggle:hover { background: var(--color-chalk); color: var(--color-void); }
-
-.hero {
-  text-align: center;
-  padding: 100px 32px 72px;
-  max-width: var(--max-w); margin: 0 auto;
-}
-.hero h1 {
-  font-size: 48px; font-weight: 600;
-  line-height: 1.16; letter-spacing: -1.44px;
-  margin-bottom: 20px;
-}
-.hero p {
-  font-size: 18px; color: var(--color-graphite);
-  max-width: 640px; margin: 0 auto 40px;
-  line-height: 1.6;
-}
-.hero-chips {
-  display: flex; justify-content: center;
-  flex-wrap: wrap; gap: 10px;
-}
-.chip {
-  font-size: 14px; font-weight: 500;
-  color: var(--color-void);
-  background: rgba(0,0,0,0.04);
-  border-radius: var(--radius-soft);
-  padding: 7px 18px; text-decoration: none;
-  transition: background 0.15s; cursor: pointer;
-}
-.chip:hover { background: rgba(0,0,0,0.08); }
-
-.section {
-  max-width: var(--max-w); margin: 0 auto;
-  padding: 0 32px 80px;
-}
-.section-label {
-  font-size: 13px; font-weight: 600;
-  letter-spacing: 0.143px;
-  color: var(--color-graphite);
-  text-transform: uppercase;
-  margin-bottom: 28px; padding-bottom: 12px;
-  border-bottom: 1px solid var(--color-fog-border);
-}
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-.card {
-  border: 1px solid var(--color-fog-border);
-  border-radius: var(--radius-cards);
-  padding: 28px;
-  display: flex; flex-direction: column;
-  transition: background 0.15s;
-  position: relative;
-  cursor: pointer;
-}
-.card:hover { background: rgba(0,0,0,0.015); }
-.card-top {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 8px;
-}
-.card-cat {
-  font-size: 12px; font-weight: 500;
-  color: var(--color-ash);
-  letter-spacing: 0.143px;
-  text-transform: uppercase;
-}
-.card-pin {
-  font-size: 10px; font-weight: 600;
-  color: #92722a; background: #fef6e0;
-  border-radius: var(--radius-pill);
-  padding: 2px 8px;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
-}
-.card-title {
-  font-size: 17px; font-weight: 600;
-  line-height: 1.3; margin-bottom: 10px;
-  font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
-  letter-spacing: -0.3px;
-}
-.card-title a {
-  color: inherit; text-decoration: none;
-}
-.card-title a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-cards);
-}
-.card-title a:hover { text-decoration: underline; }
-.card-desc {
-  font-size: 14px; color: var(--color-graphite);
-  line-height: 1.6; flex: 1;
-  margin-bottom: 16px;
-  position: relative;
-  z-index: 1;
-  -webkit-user-select: text;
-  user-select: text;
-  cursor: text;
-}
-.card-footer {
-  display: flex; align-items: center;
-  gap: 8px; flex-wrap: wrap;
-  position: relative;
-  z-index: 1;
-}
-.card-badge {
-  display: inline-flex;
-  font-size: 12px; font-weight: 500;
-  color: var(--color-void);
-  background: rgba(0,0,0,0.04);
-  border-radius: var(--radius-pill);
-  padding: 3px 10px;
-}
-.card-report {
-  display: inline-flex; align-items: center;
-  font-size: 12px; font-weight: 500;
-  color: var(--color-canvas);
-  background: var(--color-void);
-  border-radius: var(--radius-pill);
-  padding: 4px 12px;
-  text-decoration: none;
-  transition: opacity 0.15s;
-  position: relative;
-  z-index: 1;
-}
-.card-report:hover { opacity: 0.75; }
-
-.cards { position: relative; }
-.cards.collapsed::after {
-  content: '';
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
-  height: 120px;
-  background: linear-gradient(transparent, white);
-  pointer-events: none;
-  z-index: 2;
-}
-.card.faded { opacity: 0.3; pointer-events: none; }
-.card.hidden { display: none !important; }
-.load-more-wrap { text-align: center; margin-top: 20px; }
-.load-more {
-  font-size: 14px; font-weight: 500;
-  color: #000; background: transparent;
-  border: 1px solid rgba(0,0,0,0.12);
-  border-radius: 9999px;
-  padding: 8px 24px; cursor: pointer;
-  font-family: inherit;
-  transition: background 0.15s;
-}
-.load-more:hover { background: #f1f1f1; }
-
-.notice {
-  font-size: 13px;
-  color: #8f8f8f;
-  margin-top: -28px;
-  margin-bottom: 40px;
-}
-
-.bench-section {
-  max-width: var(--max-w); margin: 0 auto;
-  padding: 0 32px 80px;
-}
-.bench-row {
-  display: flex; align-items: baseline;
-  justify-content: space-between;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--color-fog-border);
-}
-.bench-row:first-of-type { border-top: 1px solid var(--color-fog-border); }
-.bench-name {
-  font-size: 15px; font-weight: 500;
-  font-family: 'JetBrains Mono', 'SF Mono', monospace;
-}
-.bench-result { font-size: 14px; color: var(--color-graphite); }
-.bench-link {
-  font-size: 14px; font-weight: 500;
-  color: var(--color-void); text-decoration: none;
-}
-.bench-link:hover { text-decoration: underline; }
-
-footer {
-  border-top: 1px solid var(--color-fog-border);
-  max-width: var(--max-w); margin: 0 auto;
-  padding: 36px 32px;
-  display: flex; justify-content: space-between; align-items: center;
-}
-footer span { font-size: 13px; color: var(--color-graphite); }
-footer a {
-  font-size: 13px; font-weight: 500;
-  color: var(--color-void); text-decoration: none;
-}
-footer a:hover { text-decoration: underline; }
-
-@media (max-width: 900px) {
-  .cards { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 600px) {
-  .hero h1 { font-size: 32px; letter-spacing: -0.8px; }
-  .hero { padding: 64px 16px 48px; }
-  .cards { grid-template-columns: 1fr; }
-  .section, .bench-section { padding: 0 16px 48px; }
-  nav { padding: 0 16px; }
-  footer { padding: 28px 16px; flex-direction: column; gap: 10px; }
-  .bench-row { flex-direction: column; gap: 6px; }
-}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg-primary); color: var(--text-primary); line-height: 1.65; font-size: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  word-break: keep-all; line-break: strict; overflow-wrap: break-word; }
+main { max-width: 1000px; margin: 0 auto; padding: 2rem 16px 3rem; }
+a { color: var(--primary-color); }
+.top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 2.4rem; font-size: 0.9rem; }
+.top a { text-decoration: none; font-weight: 600; }
+.tools { display: flex; align-items: center; gap: 0.8rem; }
+button { font: inherit; cursor: pointer; }
+.toggle, .chip { font-size: 0.875rem; background: transparent; color: var(--text-primary); border: 1px solid var(--border-light); border-radius: 999px; padding: 0.3rem 0.85rem; }
+.toggle:hover, .chip:hover { border-color: var(--primary-color); }
+h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 0.6rem; }
+.lead { font-size: 1.05rem; color: var(--text-secondary); margin: 0 0 0.4rem; }
+.meta { font-size: 0.875rem; color: var(--text-secondary); margin: 0; }
+.date { font-size: 0.875rem; color: var(--text-muted); margin: 0; }
+h2 { font-size: 1.2rem; margin: 2.6rem 0 1rem; padding-bottom: 0.4rem; border-bottom: 2px solid var(--primary-color); }
+h2 .n { font-size: 0.875rem; font-weight: 500; color: var(--text-secondary); margin-left: 0.3rem; }
+.term { background: #0e1621; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 28px rgba(7, 43, 97, 0.18); }
+.term-bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #1a2533; }
+.term-bar i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+.term-bar i:nth-child(2) { background: #febc2e; }
+.term-bar i:nth-child(3) { background: #28c840; }
+.term-bar span { flex: 1; min-width: 0; text-align: center; color: #a9b8cc; font: 0.85rem ui-monospace, SFMono-Regular, Menlo, monospace; }
+.term-bar button { font: 600 0.85rem ui-monospace, SFMono-Regular, Menlo, monospace; color: #cfe3ff; background: #26364a; border: 0; border-radius: 6px; padding: 0.25rem 0.6rem; }
+.term pre { margin: 0; padding: 14px 16px 16px; color: #d7e2ee; font: 0.875rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.term pre::before { content: "> "; color: #8dc63f; font-weight: 700; }
+details { margin-top: 0.9rem; color: var(--text-secondary); font-size: 0.9rem; }
+summary { cursor: pointer; }
+details ul { list-style: none; margin: 0.6rem 0 0; padding: 0; }
+details li { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; padding: 0.3rem 0; }
+details li strong { min-width: 16rem; color: var(--text-primary); }
+code { font: 0.85rem ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; min-width: 0; }
+.filters { margin-top: 2.4rem; }
+#q { width: 100%; font: inherit; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 12px; padding: 0.65rem 0.9rem; }
+#q::placeholder { color: var(--text-muted); }
+#q:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; }
+.chip[aria-pressed="true"] { background: var(--primary-color); border-color: var(--primary-color); color: var(--bg-primary); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; }
+.card { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 14px; padding: 1.1rem 1.1rem 1rem; }
+.card h3 { margin: 0; font: 600 0.95rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.card h3 a { color: var(--text-primary); text-decoration: none; }
+.card h3 a:hover { text-decoration: underline; }
+.tags { display: flex; gap: 0.4rem; }
+.pin { font-size: 0.85rem; line-height: 1.4; font-weight: 600; color: var(--text-primary); border: 1px solid var(--orange); border-radius: 999px; padding: 0 0.55rem; }
+.pin.sub { border-color: var(--lime); }
+.card p { margin: 0; font-size: 0.9rem; color: var(--text-secondary); flex: 1; }
+.links { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.875rem; font-weight: 600; }
+.links a { text-decoration: none; }
+.links a:hover { text-decoration: underline; }
+[hidden] { display: none !important; }
+#none { color: var(--text-secondary); margin-top: 2rem; }
+footer { margin-top: 3.5rem; text-align: center; font-size: 0.875rem; color: var(--text-secondary); }
+@media (max-width: 560px) { details li strong { min-width: 100%; } }
 </style>
 </head>
 <body>
-
-<nav>
-  <a href="./" class="nav-brand">Research-Skills</a>
-  <div class="nav-right">
+<main>
+<div class="top">
+  <a href="https://schoung.com/resources.html">&larr; schoung.com Resources</a>
+  <div class="tools">
     <a href="https://github.com/s-choung/Research-Skills">GitHub</a>
-    <button class="lang-toggle" onclick="toggleLang()" id="langBtn">KOR</button>
+    <button type="button" class="toggle" id="lang">KO</button>
+    <button type="button" class="toggle" id="theme">Dark</button>
   </div>
-</nav>
+</div>
+<h1>Research-Skills</h1>
+<p class="lead" data-en="One line in Claude Code or Codex for paper writing, figures, document automation and AI text humanization." data-ko="Claude Code나 Codex에 한 줄이면 논문 작성, 피규어, 문서 자동화, AI 텍스트 다듬기까지 할 수 있습니다.">One line in Claude Code or Codex for paper writing, figures, document automation and AI text humanization.</p>
+<p class="meta" data-en="31 skills, 2 sub-skills, 4 agents, 6 commands" data-ko="스킬 31개, 하위 스킬 2개, 에이전트 4개, 커맨드 6개">31 skills, 2 sub-skills, 4 agents, 6 commands</p>
+<p class="date" data-en="Last updated: 2026-12-24" data-ko="마지막 업데이트: 2026-12-24">Last updated: 2026-12-24</p>
 
-<section class="hero">
-  <h1>Research-Skills</h1>
-  <p data-en="Production-tested Claude Code agent skills for research workflows. Writing quality, manuscript prep, scientific visualization, media processing." data-ko="연구 워크플로우를 위한 Claude Code 에이전트 스킬 모음. 글쓰기 품질, 논문 준비, 과학 시각화, 미디어 처리.">Production-tested Claude Code agent skills for research workflows. Writing quality, manuscript prep, scientific visualization, media processing.</p>
-  <p class="notice" data-en="Compatible with both Claude Code and Codex." data-ko="Claude Code와 Codex 모두에 적용 가능합니다.">Compatible with both Claude Code and Codex.</p>
-  <div class="hero-chips">
-    <span class="chip" onclick="filterCat('all')" data-en="All 18 Skills" data-ko="전체 18개">All 18 Skills</span>
-    <span class="chip" onclick="filterCat('writing')" data-en="Writing" data-ko="글쓰기">Writing</span>
-    <span class="chip" onclick="filterCat('research')" data-en="Research" data-ko="연구">Research</span>
-    <span class="chip" onclick="filterCat('design')" data-en="Design" data-ko="디자인">Design</span>
-    <span class="chip" onclick="filterCat('media')" data-en="Media" data-ko="미디어">Media</span>
-    <span class="chip" onclick="filterCat('utility')" data-en="Utility" data-ko="유틸리티">Utility</span>
-  </div>
-</section>
+<h2 data-en="Install" data-ko="설치">Install</h2>
+<div class="term">
+  <div class="term-bar"><i></i><i></i><i></i><span>Claude Code / Codex</span><button type="button" id="copy">copy</button></div>
+  <pre id="cmd" data-en="Clone https://github.com/s-choung/Research-Skills.git and install the skills" data-ko="https://github.com/s-choung/Research-Skills.git 클론하고 스킬 설치해줘">Clone https://github.com/s-choung/Research-Skills.git and install the skills</pre>
+</div>
+<details>
+  <summary data-en="Dependencies for some skills" data-ko="일부 스킬의 의존성">Dependencies for some skills</summary>
+  <ul><li><strong>slide-audit</strong><code>cd skills/slide-audit &amp;&amp; npm install &amp;&amp; npx playwright install chromium</code></li><li><strong>youtube, youtube2mp4</strong><code>brew install yt-dlp ffmpeg</code></li><li><strong>blender-atom-render, blender-icon</strong><code>brew install --cask blender</code></li><li><strong>docx-scientific-formatting</strong><code>pip install python-docx lxml</code></li></ul>
+</details>
 
-<section class="section" id="skills">
-  <div class="section-label" data-en="Skills" data-ko="Skills">Skills</div>
-  <div class="cards collapsed" id="cardGrid">
+<div class="filters">
+  <input type="search" id="q" aria-label="Search" placeholder="Search skills, agents, commands" data-ph-en="Search skills, agents, commands" data-ph-ko="스킬, 에이전트, 커맨드 검색">
+  <div class="chips"><button type="button" class="chip" data-f="all" aria-pressed="true" data-en="All" data-ko="전체">All</button><button type="button" class="chip" data-f="writing" aria-pressed="false" data-en="Writing" data-ko="글쓰기">Writing</button><button type="button" class="chip" data-f="visualization" aria-pressed="false" data-en="Visualization" data-ko="시각화">Visualization</button><button type="button" class="chip" data-f="document" aria-pressed="false" data-en="Document" data-ko="문서">Document</button><button type="button" class="chip" data-f="media" aria-pressed="false" data-en="Media" data-ko="미디어">Media</button><button type="button" class="chip" data-f="computing" aria-pressed="false" data-en="Computing" data-ko="계산">Computing</button><button type="button" class="chip" data-f="utility" aria-pressed="false" data-en="Utility" data-ko="유틸리티">Utility</button><button type="button" class="chip" data-f="agents" aria-pressed="false" data-en="Agents" data-ko="에이전트">Agents</button><button type="button" class="chip" data-f="commands" aria-pressed="false" data-en="Commands" data-ko="커맨드">Commands</button></div>
+</div>
+<p id="none" hidden data-en="No matching item." data-ko="일치하는 항목이 없습니다.">No matching item.</p>
+<section class="group" data-group="writing"><h2><span data-en="Writing" data-ko="글쓰기">Writing</span> <span class="n">6</span></h2>
+<div class="grid">
+<article class="card" data-cat="writing"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/humanizer_kor">humanizer_<wbr>kor</a></h3><div class="tags"><span class="pin" data-en="Frequent" data-ko="자주 사용">Frequent</span></div><p data-en="Rewrites AI-sounding or mechanical text (Korean or English) so it reads like a specific person wrote it. README benchmark on Korean: AI-Tell 54.9 to 1.0." data-ko="AI가 쓴 듯하거나 기계적인 글(한국어, 영어)을 사람이 쓴 글처럼 다듬습니다. README의 한국어 벤치마크에서 AI-Tell 54.9에서 1.0.">Rewrites AI-sounding or mechanical text (Korean or English) so it reads like a specific person wrote it. README benchmark on Korean: AI-Tell 54.9 to 1.0.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/humanizer_kor">GitHub</a><a href="skills/humanizer_kor/benchmark/benchmark_report.html" class="rep" data-en="Benchmark" data-ko="벤치마크">Benchmark</a></div></article>
+<article class="card" data-cat="writing"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/humanizer_eng">humanizer_<wbr>eng</a></h3><div class="tags"><span class="pin" data-en="Frequent" data-ko="자주 사용">Frequent</span></div><p data-en="Revises AI-generated English so it reads like a specific person wrote it. README benchmark: AI-Tell 89.8 to 3.6." data-ko="AI가 생성한 영어 글을 사람이 쓴 글처럼 다듬습니다. README 벤치마크에서 AI-Tell 89.8에서 3.6.">Revises AI-generated English so it reads like a specific person wrote it. README benchmark: AI-Tell 89.8 to 3.6.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/humanizer_eng">GitHub</a><a href="skills/humanizer_eng/benchmark/benchmark_report.html" class="rep" data-en="Benchmark" data-ko="벤치마크">Benchmark</a></div></article>
+<article class="card" data-cat="writing"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/ko-writing">ko-<wbr>writing</a></h3><p data-en="One skill for Korean output quality: removes AI-style phrasing and fixes incomplete sentences in reports, replies and documents." data-ko="한국어 출력 품질 스킬. 보고, 답변, 문서에서 AI체를 제거하고 문장을 완결된 형태로 교정합니다.">One skill for Korean output quality: removes AI-style phrasing and fixes incomplete sentences in reports, replies and documents.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/ko-writing">GitHub</a></div></article>
+<article class="card" data-cat="writing"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/paper">paper</a></h3><p data-en="Single entry point for English scientific papers: routes to plan, ref, draft, critic and humanize, with an author style profile and IMRAD section rules." data-ko="영어 과학 논문 작성의 통합 진입점. plan, ref, draft, critic, humanize로 분류해 보내며 저자 문체 프로필과 IMRAD 섹션 규칙을 담고 있습니다.">Single entry point for English scientific papers: routes to plan, ref, draft, critic and humanize, with an author style profile and IMRAD section rules.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/paper">GitHub</a></div></article>
+<article class="card" data-cat="writing"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/paper-bib">paper-<wbr>bib</a></h3><p data-en="Generates verified BibTeX entries from a DOI, a title or paper-ref output, checked against the Crossref API." data-ko="DOI, 제목, paper-ref 결과에서 Crossref API로 검증한 BibTeX 항목을 만듭니다.">Generates verified BibTeX entries from a DOI, a title or paper-ref output, checked against the Crossref API.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/paper-bib">GitHub</a></div></article>
+<article class="card" data-cat="writing"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/computational-section-writing">computational-<wbr>section-<wbr>writing</a></h3><p data-en="Writes and revises the computational part (MD, DFT, MLIP) of a manuscript: Results, Methods, SI numbering and Word versioning." data-ko="원고의 계산 파트(MD, DFT, MLIP)를 쓰고 고칩니다. Results, Methods, SI 번호, Word 버전 관리를 다룹니다.">Writes and revises the computational part (MD, DFT, MLIP) of a manuscript: Results, Methods, SI numbering and Word versioning.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/computational-section-writing">GitHub</a></div></article>
+</div></section>
+<section class="group" data-group="visualization"><h2><span data-en="Visualization" data-ko="시각화">Visualization</span> <span class="n">10</span></h2>
+<div class="grid">
+<article class="card" data-cat="visualization"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/matplotlib-scientific">matplotlib-<wbr>scientific</a></h3><div class="tags"><span class="pin" data-en="Frequent" data-ko="자주 사용">Frequent</span></div><p data-en="Publication-quality matplotlib figures with consistent scientific styling." data-ko="일관된 과학 그림 스타일을 적용한 출판용 matplotlib figure를 만듭니다.">Publication-quality matplotlib figures with consistent scientific styling.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/matplotlib-scientific">GitHub</a><a href="skills/matplotlib-scientific/benchmark/benchmark_report.html" class="rep" data-en="Example" data-ko="예시">Example</a></div></article>
+<article class="card" data-cat="visualization"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/matplotlib-scientific/rxn-diagram-inset">matplotlib-<wbr>scientific/<wbr>rxn-<wbr>diagram-<wbr>inset</a></h3><div class="tags"><span class="pin sub" data-en="Sub-skill" data-ko="하위 스킬">Sub-skill</span></div><p data-en="Reaction energy diagrams with Blender-rendered structure insets next to each state." data-ko="각 상태 옆에 Blender로 렌더한 구조 인셋을 넣은 반응 에너지 다이어그램을 그립니다.">Reaction energy diagrams with Blender-rendered structure insets next to each state.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/matplotlib-scientific/rxn-diagram-inset">GitHub</a></div></article>
+<article class="card" data-cat="visualization"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/figure_construction">figure_<wbr>construction</a></h3><p data-en="Composes multi-panel paper figures by re-plotting panels from source data, so frames, colors and font sizes match." data-ko="원본 데이터에서 패널을 다시 그려 프레임, 색, 글자 크기를 맞춘 다중 패널 논문 그림을 만듭니다.">Composes multi-panel paper figures by re-plotting panels from source data, so frames, colors and font sizes match.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/figure_construction">GitHub</a></div></article>
+<article class="card" data-cat="visualization"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/scheme">scheme</a></h3><p data-en="One-page matplotlib scheme of a data or calculation flow, with minimal text." data-ko="데이터나 계산의 흐름을 글자를 최소로 해 한 장의 matplotlib scheme으로 그립니다.">One-page matplotlib scheme of a data or calculation flow, with minimal text.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/scheme">GitHub</a></div></article>
+<article class="card" data-cat="visualization"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/blender-atom-render">blender-<wbr>atom-<wbr>render</a></h3><p data-en="Renders atomic structures and single-atom legend spheres in Blender." data-ko="원자 구조와 레전드용 원자 구를 Blender로 렌더합니다.">Renders atomic structures and single-atom legend spheres in Blender.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/blender-atom-render">GitHub</a><a href="skills/blender-atom-render/benchmark/benchmark_report.html" class="rep" data-en="Gallery" data-ko="갤러리">Gallery</a></div></article>
+<article class="card" data-cat="visualization"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/ovito-atom-render">ovito-<wbr>atom-<wbr>render</a></h3><p data-en="Renders large structures (10k to 1M atoms) with OVITO CPU ray tracers, with shadows on a transparent background." data-ko="1만에서 100만 원자 규모의 큰 구조를 OVITO CPU ray tracer로 투명 배경과 그림자를 넣어 렌더합니다.">Renders large structures (10k to 1M atoms) with OVITO CPU ray tracers, with shadows on a transparent background.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/ovito-atom-render">GitHub</a></div></article>
+<article class="card" data-cat="visualization"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/blender-icon">blender-<wbr>icon</a></h3><p data-en="Clay-style 3D icons with looping motions, built from Blender primitives and packed into sprite strips." data-ko="Blender 기본 도형으로 반복 동작이 있는 3D 아이콘을 만들고 sprite strip으로 묶습니다.">Clay-style 3D icons with looping motions, built from Blender primitives and packed into sprite strips.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/blender-icon">GitHub</a><a href="https://schoung.com/resource/blender_icon" data-en="Demo" data-ko="데모">Demo</a></div></article>
+<article class="card" data-cat="visualization"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/atomic-video">atomic-<wbr>video</a></h3><p data-en="Guideline for atom-scale reaction videos: a pathway is constructed or steered in a short MD, then rendered with Blender Cycles." data-ko="원자 단위 반응 영상 guideline. 반응 pathway를 구성하거나 짧은 MD로 유도한 뒤 Blender Cycles로 렌더합니다.">Guideline for atom-scale reaction videos: a pathway is constructed or steered in a short MD, then rendered with Blender Cycles.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/atomic-video">GitHub</a></div></article>
+<article class="card" data-cat="visualization"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/slide-audit">slide-<wbr>audit</a></h3><p data-en="Screenshots HTML slide decks and checks for text overlap, clipping and overflow with Playwright and subagents." data-ko="HTML 슬라이드 덱을 캡처해 글자 겹침, 잘림, 넘침을 Playwright와 서브에이전트로 검사합니다.">Screenshots HTML slide decks and checks for text overlap, clipping and overflow with Playwright and subagents.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/slide-audit">GitHub</a></div></article>
+<article class="card" data-cat="visualization"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/ccel_slide_skill">ccel_<wbr>slide_<wbr>skill</a></h3><p data-en="CCEL project-style slide decks, produced as matching HTML and PPTX with the same fade animations." data-ko="CCEL 연구과제 스타일의 슬라이드 덱을 HTML과 PPTX로 동일하게 만들고 같은 fade 애니메이션을 넣습니다.">CCEL project-style slide decks, produced as matching HTML and PPTX with the same fade animations.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/ccel_slide_skill">GitHub</a><a href="skills/ccel_slide_skill/" data-en="Demo" data-ko="데모">Demo</a></div></article>
+</div></section>
+<section class="group" data-group="document"><h2><span data-en="Document" data-ko="문서">Document</span> <span class="n">7</span></h2>
+<div class="grid">
+<article class="card" data-cat="document"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/design2html">design2html</a></h3><div class="tags"><span class="pin" data-en="Frequent" data-ko="자주 사용">Frequent</span></div><p data-en="Turns a design spec markdown file into a single-file HTML showcase page that follows its tokens, components and layout." data-ko="디자인 스펙 MD 파일의 토큰, 컴포넌트, 레이아웃을 반영한 단일 HTML 쇼케이스 페이지를 만듭니다.">Turns a design spec markdown file into a single-file HTML showcase page that follows its tokens, components and layout.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/design2html">GitHub</a><a href="skills/design2html/benchmark/benchmark_report.html" class="rep" data-en="Example" data-ko="예시">Example</a></div></article>
+<article class="card" data-cat="document"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/report">report</a></h3><p data-en="Builds one single-file HTML report from research results (csv, json, logs, structures, figures), from planning through audit." data-ko="연구 결과(csv, json, 로그, 구조 파일, 그림)를 계획부터 audit까지 거쳐 단일 HTML 리포트로 만듭니다.">Builds one single-file HTML report from research results (csv, json, logs, structures, figures), from planning through audit.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/report">GitHub</a></div></article>
+<article class="card" data-cat="document"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/report/comment">report/<wbr>comment</a></h3><div class="tags"><span class="pin sub" data-en="Sub-skill" data-ko="하위 스킬">Sub-skill</span></div><p data-en="Adds memos to an HTML report so you can annotate paragraphs, figures and tables and have the agent apply them." data-ko="HTML 리포트에 메모 기능을 붙여 문단, 그림, 표에 단 수정 메모를 에이전트가 읽고 반영합니다.">Adds memos to an HTML report so you can annotate paragraphs, figures and tables and have the agent apply them.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/report/comment">GitHub</a></div></article>
+<article class="card" data-cat="document"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/report_less_slop">report_<wbr>less_<wbr>slop</a></h3><p data-en="Self-contained version for sharing: a fixed Korean HTML report layout with writing rules and a static check." data-ko="공유용 자급자족 버전. 고정된 한국어 HTML 리포트 레이아웃에 글쓰기 규칙과 정적 검사를 묶었습니다.">Self-contained version for sharing: a fixed Korean HTML report layout with writing rules and a static check.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/report_less_slop">GitHub</a></div></article>
+<article class="card" data-cat="document"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/html-minimal">html-<wbr>minimal</a></h3><p data-en="Self-contained HTML reports and briefing documents in a minimal style." data-ko="간결한 스타일의 self-contained HTML 리포트와 브리핑 문서를 만듭니다.">Self-contained HTML reports and briefing documents in a minimal style.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/html-minimal">GitHub</a></div></article>
+<article class="card" data-cat="document"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/docx-scientific-formatting">docx-<wbr>scientific-<wbr>formatting</a></h3><p data-en="Fixes subscripts, superscripts and italics of scientific notation in .docx files." data-ko=".docx 파일의 화학식 아래첨자, 위첨자, 이탤릭 표기를 교정합니다.">Fixes subscripts, superscripts and italics of scientific notation in .docx files.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/docx-scientific-formatting">GitHub</a></div></article>
+<article class="card" data-cat="document"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/meetingnote-paperwork">meetingnote-<wbr>paperwork</a></h3><p data-en="Korean research project meeting notes in a fixed paperwork template." data-ko="정해진 서식의 한국어 연구과제 회의록을 작성합니다.">Korean research project meeting notes in a fixed paperwork template.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/meetingnote-paperwork">GitHub</a></div></article>
+</div></section>
+<section class="group" data-group="media"><h2><span data-en="Media" data-ko="미디어">Media</span> <span class="n">3</span></h2>
+<div class="grid">
+<article class="card" data-cat="media"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/youtube">youtube</a></h3><p data-en="Extracts a YouTube transcript as markdown." data-ko="YouTube 자막을 markdown으로 추출합니다.">Extracts a YouTube transcript as markdown.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/youtube">GitHub</a></div></article>
+<article class="card" data-cat="media"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/youtube2mp4">youtube2mp4</a></h3><p data-en="Downloads a YouTube video as mp4, with audio-only, resolution cap and time trim options." data-ko="YouTube 영상을 mp4로 내려받습니다. 오디오만 받기, 해상도 제한, 구간 자르기를 지원합니다.">Downloads a YouTube video as mp4, with audio-only, resolution cap and time trim options.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/youtube2mp4">GitHub</a></div></article>
+<article class="card" data-cat="media"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/transcript2html">transcript2html</a></h3><p data-en="Converts a YouTube transcript into a readable Korean dark-mode HTML document with embedded frames." data-ko="YouTube transcript를 프레임이 포함된 한국어 다크모드 HTML 문서로 바꿉니다.">Converts a YouTube transcript into a readable Korean dark-mode HTML document with embedded frames.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/transcript2html">GitHub</a><a href="skills/transcript2html/benchmark/benchmark_report.html" class="rep" data-en="Example" data-ko="예시">Example</a></div></article>
+</div></section>
+<section class="group" data-group="computing"><h2><span data-en="Computing" data-ko="계산">Computing</span> <span class="n">4</span></h2>
+<div class="grid">
+<article class="card" data-cat="computing"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/ase">ase</a></h3><div class="tags"><span class="pin" data-en="Frequent" data-ko="자주 사용">Frequent</span></div><p data-en="ASE library reference loaded before writing ASE scripts: import paths, class names, key parameters and pitfalls." data-ko="ASE 스크립트를 쓰기 전에 불러오는 라이브러리 참고 자료. import 경로, 클래스명, 핵심 파라미터, 주의사항을 담았습니다.">ASE library reference loaded before writing ASE scripts: import paths, class names, key parameters and pitfalls.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/ase">GitHub</a><a href="skills/ase/benchmark/benchmark_report_v7.html" class="rep" data-en="Benchmark" data-ko="벤치마크">Benchmark</a></div></article>
+<article class="card" data-cat="computing"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/catagent">catagent</a></h3><p data-en="Catalyst adsorption energies with a machine-learned interatomic potential, through the CatAgent API or a local harness." data-ko="머신러닝 원자간 퍼텐셜로 촉매 표면 흡착 에너지를 계산합니다. CatAgent API 또는 local harness를 사용합니다.">Catalyst adsorption energies with a machine-learned interatomic potential, through the CatAgent API or a local harness.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/catagent">GitHub</a><a href="https://catagent.schoung.com" data-en="Demo" data-ko="데모">Demo</a></div></article>
+<article class="card" data-cat="computing"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/soagent">soagent</a></h3><p data-en="Solid-oxide perovskite properties (O vacancy, surface energy, A-site substitution, EOS bulk modulus) through the SOAgent API." data-ko="고체산화물 페로브스카이트 물성(O 공공, 표면 에너지, A-site 치환, EOS 체적탄성률)을 SOAgent API로 계산합니다.">Solid-oxide perovskite properties (O vacancy, surface energy, A-site substitution, EOS bulk modulus) through the SOAgent API.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/soagent">GitHub</a><a href="https://soagent.schoung.com" data-en="Demo" data-ko="데모">Demo</a></div></article>
+<article class="card" data-cat="computing"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/hpc-monitor">hpc-<wbr>monitor</a></h3><p data-en="One-shot read-only status of local machine, SLURM GPU cluster, CPU server and Matlantis jobs as tqdm-style bars." data-ko="로컬, SLURM GPU 클러스터, CPU 서버, Matlantis 잡의 상태를 읽기 전용으로 tqdm 형식 막대에 보여줍니다.">One-shot read-only status of local machine, SLURM GPU cluster, CPU server and Matlantis jobs as tqdm-style bars.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/hpc-monitor">GitHub</a></div></article>
+</div></section>
+<section class="group" data-group="utility"><h2><span data-en="Utility" data-ko="유틸리티">Utility</span> <span class="n">3</span></h2>
+<div class="grid">
+<article class="card" data-cat="utility"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/pptx-too-heavy">pptx-<wbr>too-<wbr>heavy</a></h3><p data-en="Finds heavy images in a PPTX file and builds an HTML grid report sorted by size." data-ko="PPTX의 무거운 이미지를 분석해 용량순 HTML 그리드 리포트를 만듭니다.">Finds heavy images in a PPTX file and builds an HTML grid report sorted by size.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/pptx-too-heavy">GitHub</a></div></article>
+<article class="card" data-cat="utility"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/smart-compact">smart-<wbr>compact</a></h3><p data-en="Saves session state to a file before /clear so the next session can recover it." data-ko="/clear 전에 세션 상태를 파일로 저장해 다음 세션에서 이어서 작업합니다.">Saves session state to a file before /clear so the next session can recover it.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/smart-compact">GitHub</a></div></article>
+<article class="card" data-cat="utility"><h3><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/openrouter-cost">openrouter-<wbr>cost</a></h3><p data-en="Shows OpenRouter spend and remaining balance, and measures the cost of a run from before and after snapshots." data-ko="OpenRouter 지출과 잔액을 조회하고 실행 전후 snapshot으로 증분 비용을 계산합니다.">Shows OpenRouter spend and remaining balance, and measures the cost of a run from before and after snapshots.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/openrouter-cost">GitHub</a></div></article>
+</div></section>
+<section class="group" data-group="agents"><h2><span data-en="Agents" data-ko="에이전트">Agents</span> <span class="n">4</span></h2>
+<div class="grid">
+<article class="card" data-cat="agents"><h3><a href="https://github.com/s-choung/Research-Skills/blob/master/agents/paper-ref-hunter.md">paper-<wbr>ref-<wbr>hunter</a></h3><p data-en="Resolves a citation to a verified DOI (Crossref) or returns a ranked shortlist on a topic (OpenAlex)." data-ko="인용을 Crossref로 검증한 DOI로 확정하거나, 주제에 대해 OpenAlex로 순위를 매긴 후보를 반환합니다.">Resolves a citation to a verified DOI (Crossref) or returns a ranked shortlist on a topic (OpenAlex).</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/blob/master/agents/paper-ref-hunter.md">GitHub</a><a href="agents/benchmark/benchmark_report.html" class="rep" data-en="Example" data-ko="예시">Example</a></div></article>
+<article class="card" data-cat="agents"><h3><a href="https://github.com/s-choung/Research-Skills/blob/master/agents/paper-scientific-critic.md">paper-<wbr>scientific-<wbr>critic</a></h3><p data-en="Critiques a draft for methodological rigor, logical coherence and claim-evidence alignment." data-ko="초안의 방법론 엄밀성, 논리 일관성, 주장과 근거의 정합성을 비평합니다.">Critiques a draft for methodological rigor, logical coherence and claim-evidence alignment.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/blob/master/agents/paper-scientific-critic.md">GitHub</a></div></article>
+<article class="card" data-cat="agents"><h3><a href="https://github.com/s-choung/Research-Skills/blob/master/agents/paper-section-drafter.md">paper-<wbr>section-<wbr>drafter</a></h3><p data-en="Drafts an IMRAD section or paragraph in the author&#x27;s voice." data-ko="저자 문체로 IMRAD 섹션이나 문단의 초안을 씁니다.">Drafts an IMRAD section or paragraph in the author&#x27;s voice.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/blob/master/agents/paper-section-drafter.md">GitHub</a></div></article>
+<article class="card" data-cat="agents"><h3><a href="https://github.com/s-choung/Research-Skills/blob/master/agents/paper-style-enforcer.md">paper-<wbr>style-<wbr>enforcer</a></h3><p data-en="Checks a draft against the author style profile: banned words, sentence length, hedge stacks." data-ko="저자 문체 프로필에 따라 금지 어휘, 문장 길이, 과잉 헤지를 검사합니다.">Checks a draft against the author style profile: banned words, sentence length, hedge stacks.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/blob/master/agents/paper-style-enforcer.md">GitHub</a></div></article>
+</div></section>
+<section class="group" data-group="commands"><h2><span data-en="Commands" data-ko="커맨드">Commands</span> <span class="n">6</span></h2>
+<div class="grid">
+<article class="card" data-cat="commands"><h3><a href="https://github.com/s-choung/Research-Skills/blob/master/commands/paper-plan.md">/<wbr>paper-<wbr>plan</a></h3><p data-en="Builds a multi-step plan for a writing or revision goal." data-ko="논문 작성이나 수정 목표에 대한 단계별 계획을 만듭니다.">Builds a multi-step plan for a writing or revision goal.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/blob/master/commands/paper-plan.md">GitHub</a></div></article>
+<article class="card" data-cat="commands"><h3><a href="https://github.com/s-choung/Research-Skills/blob/master/commands/paper-ref.md">/<wbr>paper-<wbr>ref</a></h3><p data-en="Hunts candidate references for a topic or claim." data-ko="주제나 주장에 대한 참고문헌 후보를 찾습니다.">Hunts candidate references for a topic or claim.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/blob/master/commands/paper-ref.md">GitHub</a></div></article>
+<article class="card" data-cat="commands"><h3><a href="https://github.com/s-choung/Research-Skills/blob/master/commands/paper-bib.md">/<wbr>paper-<wbr>bib</a></h3><p data-en="Generates BibTeX entries from a DOI or paper title." data-ko="DOI나 논문 제목으로 BibTeX 항목을 만듭니다.">Generates BibTeX entries from a DOI or paper title.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/blob/master/commands/paper-bib.md">GitHub</a></div></article>
+<article class="card" data-cat="commands"><h3><a href="https://github.com/s-choung/Research-Skills/blob/master/commands/paper-draft.md">/<wbr>paper-<wbr>draft</a></h3><p data-en="Drafts a specific IMRAD section or paragraph." data-ko="지정한 IMRAD 섹션이나 문단의 초안을 씁니다.">Drafts a specific IMRAD section or paragraph.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/blob/master/commands/paper-draft.md">GitHub</a></div></article>
+<article class="card" data-cat="commands"><h3><a href="https://github.com/s-choung/Research-Skills/blob/master/commands/paper-critic.md">/<wbr>paper-<wbr>critic</a></h3><p data-en="Critiques a paragraph, section or claim." data-ko="문단, 섹션, 주장을 과학적으로 비평합니다.">Critiques a paragraph, section or claim.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/blob/master/commands/paper-critic.md">GitHub</a></div></article>
+<article class="card" data-cat="commands"><h3><a href="https://github.com/s-choung/Research-Skills/blob/master/commands/paper-humanize.md">/<wbr>paper-<wbr>humanize</a></h3><p data-en="Light AI-ism cleanup with a small scientific-safe blocklist." data-ko="과학 글에 안전한 작은 금지어 목록으로 AI 표현을 가볍게 정리합니다.">Light AI-ism cleanup with a small scientific-safe blocklist.</p><div class="links"><a href="https://github.com/s-choung/Research-Skills/blob/master/commands/paper-humanize.md">GitHub</a></div></article>
+</div></section>
 
-    <div class="card" data-cat="research" data-id="ase" data-order-en="1" data-order-ko="1">
-      <div class="card-top"><span class="card-cat">Research</span><span class="card-pin" data-en="Frequent" data-ko="자주 사용">Frequent</span></div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/ase">/ase</a></div>
-      <div class="card-desc" data-en="Type /ase before writing ASE scripts. Injects 250 lines of API knowledge so the LLM avoids common ase.build, Atoms, and calculator errors. Tested on 9 models." data-ko="ASE 스크립트 작성 전 /ase 입력. 250줄 API 지식을 주입해 ase.build, Atoms, calculator 관련 흔한 오류를 사전 방지. 9개 모델 테스트 완료.">Type /ase before writing ASE scripts. Injects 250 lines of API knowledge so the LLM avoids common ase.build, Atoms, and calculator errors. Tested on 9 models.</div>
-      <div class="card-footer">
-        <span class="card-badge">Research</span>
-        <a href="skills/ase/benchmark/benchmark_report_v7.html" class="card-report">Benchmark</a>
-      </div>
-    </div>
-
-    <div class="card" data-cat="research" data-id="matplotlib" data-order-en="2" data-order-ko="2">
-      <div class="card-top"><span class="card-cat">Research</span><span class="card-pin" data-en="Frequent" data-ko="자주 사용">Frequent</span></div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/matplotlib-scientific">/matplotlib-scientific</a></div>
-      <div class="card-desc" data-en="Say /matplotlib-scientific then describe your plot. Auto-applies Arial, no grid, muted palette, proper axis layout. Output is journal-ready SVG at 300 DPI." data-ko="/matplotlib-scientific 입력 후 플롯 설명. Arial, 그리드 제거, 절제된 팔레트, 축 레이아웃 자동 적용. 논문 제출용 SVG 300 DPI 출력.">Say /matplotlib-scientific then describe your plot. Auto-applies Arial, no grid, muted palette, proper axis layout. Output is journal-ready SVG at 300 DPI.</div>
-      <div class="card-footer">
-        <span class="card-badge">Research</span>
-        <a href="skills/matplotlib-scientific/benchmark/benchmark_report.html" class="card-report">Example</a>
-      </div>
-    </div>
-
-    <div class="card" data-cat="writing" data-id="paper-ref" data-order-en="3" data-order-ko="3">
-      <div class="card-top"><span class="card-cat">Writing</span><span class="card-pin" data-en="Frequent" data-ko="자주 사용">Frequent</span></div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/agents/paper-ref-hunter">/paper-ref-hunter</a></div>
-      <div class="card-desc" data-en="Run /paper-ref with a claim or topic. Hunts matching papers via Crossref + OpenAlex, verifies DOIs, and returns a ranked shortlist. Catches hallucinated references before they enter your manuscript." data-ko="/paper-ref에 주장이나 주제를 입력. Crossref + OpenAlex로 매칭 논문 검색, DOI 검증, 순위별 후보 리스트 반환. 원고에 들어가기 전 환각 참고문헌을 차단.">Run /paper-ref with a claim or topic. Hunts matching papers via Crossref + OpenAlex, verifies DOIs, and returns a ranked shortlist. Catches hallucinated references before they enter your manuscript.</div>
-      <div class="card-footer">
-        <span class="card-badge">Writing</span>
-        <a href="agents/benchmark/benchmark_report.html" class="card-report">Example</a>
-      </div>
-    </div>
-
-    <div class="card" data-cat="writing" data-id="hum_eng" data-order-en="4" data-order-ko="5">
-      <div class="card-top"><span class="card-cat">Writing</span><span class="card-pin" data-en="Frequent" data-ko="자주 사용">Frequent</span></div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/humanizer_eng">/humanizer_eng</a></div>
-      <div class="card-desc" data-en="Paste AI-written English text, run /humanize. Strips &quot;delve&quot;, &quot;furthermore&quot;, inflated phrasing, and uniform rhythm. 96% AI-tell reduction across 100 samples." data-ko="AI가 쓴 영어 텍스트 붙여넣고 /humanize 실행. &quot;delve&quot;, &quot;furthermore&quot;, 과장 표현, 균일 리듬 제거. 100개 샘플 96% AI-tell 감소.">Paste AI-written English text, run /humanize. Strips "delve", "furthermore", inflated phrasing, and uniform rhythm. 96% AI-tell reduction across 100 samples.</div>
-      <div class="card-footer">
-        <span class="card-badge">Writing</span>
-        <a href="skills/humanizer_eng/benchmark/benchmark_report.html" class="card-report">Benchmark</a>
-      </div>
-    </div>
-
-    <div class="card" data-cat="writing" data-id="hum_kor" data-order-en="5" data-order-ko="4">
-      <div class="card-top"><span class="card-cat">Writing</span><span class="card-pin" data-en="Frequent" data-ko="자주 사용">Frequent</span></div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/humanizer_kor">/humanizer_kor</a></div>
-      <div class="card-desc" data-en="Paste AI-written Korean text, run /humanize. 5-stage pipeline detects 40+ AI patterns (번역투, AI 어휘, 과잉 접속사) and rewrites only flagged spans. 98% AI-tell reduction." data-ko="AI가 쓴 한국어 붙여넣고 /humanize 실행. 5단계 파이프라인이 40+ AI 패턴(번역투, AI 어휘, 과잉 접속사)을 탐지하고 해당 구간만 윤문. 98% AI-tell 감소.">Paste AI-written Korean text, run /humanize. 5-stage pipeline detects 40+ AI patterns and rewrites only flagged spans. 98% AI-tell reduction.</div>
-      <div class="card-footer">
-        <span class="card-badge">Writing</span>
-        <a href="skills/humanizer_kor/benchmark/benchmark_report.html" class="card-report">Benchmark</a>
-      </div>
-    </div>
-
-    <div class="card" data-cat="design" data-id="design2html" data-order-en="6" data-order-ko="6">
-      <div class="card-top"><span class="card-cat">Design</span><span class="card-pin" data-en="Frequent" data-ko="자주 사용">Frequent</span></div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/design2html">/design2html</a></div>
-      <div class="card-desc" data-en="Type /design2html openai (or any of 7 built-in styles). Generates a single-file HTML page matching the design system's colors, fonts, spacing, and components." data-ko="/design2html openai (또는 7개 내장 스타일 중 택1) 입력. 디자인 시스템의 색상, 폰트, 간격, 컴포넌트를 반영한 단일 HTML 파일 생성.">Type /design2html openai (or any of 7 built-in styles). Generates a single-file HTML page matching the design system's colors, fonts, spacing, and components.</div>
-      <div class="card-footer">
-        <span class="card-badge">Design</span>
-        <a href="skills/design2html/benchmark/benchmark_report.html" class="card-report">Example</a>
-      </div>
-    </div>
-
-    <div class="card" data-cat="utility" data-id="smart-compact" data-order-en="7" data-order-ko="7">
-      <div class="card-top"><span class="card-cat">Utility</span></div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/smart-compact">/smart-compact</a></div>
-      <div class="card-desc" data-en="Run /smart-compact before /clear. Saves tasks, decisions, and file state to .claude/session-state.md. Next session picks up where you left off instead of starting cold." data-ko="/clear 전에 /smart-compact 실행. 작업, 결정사항, 파일 상태를 .claude/session-state.md에 저장. 다음 세션에서 처음부터가 아닌 이어서 작업 가능.">Run /smart-compact before /clear. Saves tasks, decisions, and file state to .claude/session-state.md. Next session picks up where you left off instead of starting cold.</div>
-      <div class="card-footer">
-        <span class="card-badge">Utility</span>
-      </div>
-    </div>
-
-    <div class="card" data-cat="media" data-id="youtube" data-order-en="8" data-order-ko="8">
-      <div class="card-top"><span class="card-cat">Media</span></div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/youtube">/youtube</a></div>
-      <div class="card-desc" data-en="Paste a YouTube URL, run /youtube. Gets full transcript + 10 key frame screenshots (heatmap peaks or even intervals). Output: transcript.md + frames/*.jpg ready for /transcript2html." data-ko="YouTube URL 붙여넣고 /youtube 실행. 전체 자막 + 핵심 장면 10컷 스크린샷(조회수 피크 또는 균등) 추출. transcript.md + frames/*.jpg로 /transcript2html 연계 가능.">Paste a YouTube URL, run /youtube. Gets full transcript + 10 key frame screenshots. Output: transcript.md + frames/*.jpg ready for /transcript2html.</div>
-      <div class="card-footer">
-        <span class="card-badge">Media</span>
-      </div>
-    </div>
-
-    <div class="card" data-cat="media" data-id="transcript2html" data-order-en="9" data-order-ko="9">
-      <div class="card-cat">Media</div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/transcript2html">/transcript2html</a></div>
-      <div class="card-desc" data-en="Run /transcript2html on a /youtube output folder. Translates English transcript to natural Korean, adds section headers, embeds frame cards. Dark-mode Stripe-style HTML." data-ko="/youtube 출력 폴더에 /transcript2html 실행. 영어 자막을 자연스러운 한국어로 번역하고 섹션 헤더 추가, 프레임 카드 삽입. 다크모드 Stripe 스타일 HTML.">Run /transcript2html on a /youtube output folder. Translates English transcript to natural Korean, adds section headers, embeds frame cards. Dark-mode Stripe-style HTML.</div>
-      <div class="card-footer">
-        <span class="card-badge">Media</span>
-        <a href="skills/transcript2html/benchmark/benchmark_report.html" class="card-report">Example</a>
-      </div>
-    </div>
-
-    <div class="card" data-cat="writing" data-id="paper-style" data-order-en="10" data-order-ko="10">
-      <div class="card-cat">Writing</div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/paper">/paper</a></div>
-      <div class="card-desc" data-en="Run /paper on a manuscript paragraph. Loads your writing voice profile and strips AI-isms (hedge stacks, banned words) while preserving scientific meaning." data-ko="논문 문단에 /paper 실행. 저자 문체 프로파일을 로드하고 AI 흔적(과잉 헤지, 금지 어휘)을 제거하되 과학적 의미는 보존.">Run /paper on a manuscript paragraph. Loads your writing voice profile and strips AI-isms while preserving scientific meaning.</div>
-      <div class="card-footer">
-        <span class="card-badge">Writing</span>
-      </div>
-    </div>
-
-    <div class="card" data-cat="writing" data-id="paper-sections" data-order-en="11" data-order-ko="11">
-      <div class="card-cat">Writing</div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/blob/master/skills/paper/references/sections.md">/paper-draft</a></div>
-      <div class="card-desc" data-en="Say /paper-draft Introduction (or Methods, Results, Discussion). Drafts a full IMRAD section in your voice with superscript citations from your reference library." data-ko="/paper-draft Introduction (또는 Methods, Results, Discussion) 입력. 저자 문체로 IMRAD 섹션 전체를 초안하고 참고문헌에서 위첨자 인용 삽입.">Say /paper-draft Introduction (or Methods, Results, Discussion). Drafts a full IMRAD section in your voice with superscript citations.</div>
-      <div class="card-footer">
-        <span class="card-badge">Writing</span>
-      </div>
-    </div>
-
-    <div class="card" data-cat="design" data-id="blender" data-order-en="12" data-order-ko="12">
-      <div class="card-cat">Design</div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/blender-atom-render">/blender-atom-render</a></div>
-      <div class="card-desc" data-en="Point to a POSCAR/CIF file, run /blender-atom-render. Generates ray-traced atom spheres with correct CPK colors and a matching legend image for figures." data-ko="POSCAR/CIF 파일 지정 후 /blender-atom-render 실행. CPK 색상 기반 레이트레이싱 원자 구 + 매칭 레전드 이미지 생성.">Point to a POSCAR/CIF file, run /blender-atom-render. Generates ray-traced atom spheres with correct CPK colors and a matching legend image.</div>
-      <div class="card-footer">
-        <span class="card-badge">Design</span>
-        <a href="skills/blender-atom-render/benchmark/benchmark_report.html" class="card-report">Gallery</a>
-      </div>
-    </div>
-
-    <div class="card" data-cat="writing" data-id="docx" data-order-en="13" data-order-ko="13">
-      <div class="card-cat">Writing</div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/docx-scientific-formatting">/docx-scientific-formatting</a></div>
-      <div class="card-desc" data-en="Open a .docx with chemical formulas. The skill auto-fixes H2O to H&#8322;O, CO2 to CO&#8322;, applies italic rules for variables, and formats superscripts for citations." data-ko=".docx 파일 열면 H2O를 H₂O로, CO2를 CO₂로 자동 변환. 변수 이탤릭 규칙 적용, 인용 위첨자 포맷팅.">Open a .docx with chemical formulas. The skill auto-fixes H2O to H&#8322;O, applies italic rules for variables, and formats superscripts for citations.</div>
-      <div class="card-footer">
-        <span class="card-badge">Writing</span>
-      </div>
-    </div>
-
-    <div class="card" data-cat="design" data-id="html-minimal" data-order-en="14" data-order-ko="14">
-      <div class="card-cat">Design</div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/html-minimal">/html-minimal</a></div>
-      <div class="card-desc" data-en="Say /html-minimal when you need a clean report or analysis doc. Warm-neutral palette, strict serif/mono typography, no clutter. Single-file HTML you can email or print." data-ko="깔끔한 리포트나 분석 문서 필요할 때 /html-minimal 입력. 따뜻한 뉴트럴 팔레트, 엄격한 세리프/모노 타이포. 이메일이나 인쇄 가능한 단일 HTML 파일.">Say /html-minimal when you need a clean report. Warm-neutral palette, strict serif/mono typography, no clutter. Single-file HTML you can email or print.</div>
-      <div class="card-footer">
-        <span class="card-badge">Design</span>
-      </div>
-    </div>
-
-    <div class="card" data-cat="design" data-id="slide-audit" data-order-en="15" data-order-ko="15">
-      <div class="card-cat">Design</div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/slide-audit">/slide-audit</a></div>
-      <div class="card-desc" data-en="Run /slide-audit on an HTML slide deck. Playwright screenshots every slide, subagents check for text overlap, clipping, and overflow. Catches layout bugs before presenting." data-ko="HTML 슬라이드 덱에 /slide-audit 실행. Playwright가 매 슬라이드 스크린샷, 서브에이전트가 텍스트 겹침/잘림/오버플로우 검사. 발표 전 레이아웃 버그 포착.">Run /slide-audit on an HTML slide deck. Playwright screenshots every slide, subagents check for text overlap, clipping, and overflow.</div>
-      <div class="card-footer">
-        <span class="card-badge">Design</span>
-      </div>
-    </div>
-
-    <div class="card" data-cat="media" data-id="youtube2mp4" data-order-en="16" data-order-ko="16">
-      <div class="card-cat">Media</div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/youtube2mp4">/youtube2mp4</a></div>
-      <div class="card-desc" data-en="Paste a YouTube URL, run /youtube2mp4. Options: --720p cap, --start 1:30 --end 5:00 trim, --audio-only for podcasts. Uses yt-dlp under the hood." data-ko="YouTube URL 붙여넣고 /youtube2mp4 실행. --720p 해상도 제한, --start 1:30 --end 5:00 구간 자르기, --audio-only 팟캐스트용. yt-dlp 기반.">Paste a YouTube URL, run /youtube2mp4. Options: --720p cap, --start/--end trim, --audio-only for podcasts. Uses yt-dlp under the hood.</div>
-      <div class="card-footer">
-        <span class="card-badge">Media</span>
-      </div>
-    </div>
-
-    <div class="card" data-cat="utility" data-id="pptx" data-order-en="17" data-order-ko="17">
-      <div class="card-cat">Utility</div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/pptx-too-heavy">/pptx-too-heavy</a></div>
-      <div class="card-desc" data-en="Run /pptx-too-heavy on a bloated .pptx. Shows which images are heaviest, flags EMF/TIF for conversion, and generates a visual grid report sorted by file size." data-ko="용량 큰 .pptx에 /pptx-too-heavy 실행. 가장 무거운 이미지 표시, EMF/TIF 변환 대상 플래그, 파일 크기순 비주얼 그리드 리포트 생성.">Run /pptx-too-heavy on a bloated .pptx. Shows which images are heaviest, flags EMF/TIF for conversion, generates a visual grid report.</div>
-      <div class="card-footer">
-        <span class="card-badge">Utility</span>
-      </div>
-    </div>
-
-    <div class="card" data-cat="utility" data-id="meetingnote" data-order-en="18" data-order-ko="18">
-      <div class="card-cat">Utility</div>
-      <div class="card-title"><a href="https://github.com/s-choung/Research-Skills/tree/master/skills/meetingnote-paperwork">/meetingnote-paperwork</a></div>
-      <div class="card-desc" data-en="Say /meetingnote-paperwork after a meeting. Generates a formatted Korean 회의록 in the standard research project template with agenda, decisions, and action items." data-ko="회의 후 /meetingnote-paperwork 입력. 표준 연구과제 양식으로 안건, 결정사항, 실행항목이 포함된 한국어 회의록 자동 생성.">Say /meetingnote-paperwork after a meeting. Generates a formatted Korean 회의록 in the standard research project template.</div>
-      <div class="card-footer">
-        <span class="card-badge">Utility</span>
-      </div>
-    </div>
-
-  </div>
-  <div class="load-more-wrap">
-    <button class="load-more" onclick="toggleLoadMore()" id="loadMoreBtn" data-en-show="Load More" data-ko-show="더 보기" data-en-hide="Show Less" data-ko-hide="접기">Load More</button>
-  </div>
-</section>
-
-
-<footer>
-  <span>Research-Skills · Seokhyun Choung · 2026</span>
-  <a href="https://github.com/s-choung/Research-Skills">github.com/s-choung/Research-Skills</a>
-</footer>
-
+<footer>Research-Skills, Seokhyun Choung, 2026</footer>
+</main>
 <script>
-let lang = 'en';
-
-function toggleLang() {
-  lang = lang === 'en' ? 'ko' : 'en';
-  document.getElementById('langBtn').textContent = lang === 'en' ? 'KOR' : 'ENG';
-  document.querySelectorAll('[data-en][data-ko]').forEach(el => {
-    el.textContent = el.getAttribute('data-' + lang);
+(function () {
+  var root = document.documentElement, lang = 'en', cat = 'all';
+  var q = document.getElementById('q'), themeBtn = document.getElementById('theme'), langBtn = document.getElementById('lang');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  cards.forEach(function (c) {
+    var p = c.querySelector('p');
+    c.dataset.text = (c.querySelector('h3').textContent + ' ' + p.dataset.en + ' ' + p.dataset.ko).toLowerCase();
   });
-  updateReportLinks();
-  reorderCards();
-  const btn = document.getElementById('loadMoreBtn');
-  const grid = document.getElementById('cardGrid');
-  const collapsed = grid.classList.contains('collapsed');
-  btn.textContent = btn.getAttribute('data-' + lang + (collapsed ? '-show' : '-hide'));
-}
-
-function reorderCards() {
-  const key = 'data-order-' + lang;
-  document.querySelectorAll('.card').forEach(c => {
-    c.style.order = c.getAttribute(key) || '99';
-  });
-  updateFade();
-}
-
-function updateFade() {
-  const grid = document.getElementById('cardGrid');
-  if (!grid.classList.contains('collapsed')) return;
-  const cards = Array.from(grid.querySelectorAll('.card'));
-  cards.forEach(c => {
-    const order = parseInt(c.style.order || c.getAttribute('data-order-' + lang) || '99');
-    c.classList.remove('faded', 'hidden');
-    if (order >= 7 && order <= 9) {
-      c.classList.add('faded');
-    } else if (order > 9) {
-      c.classList.add('hidden');
-    }
-  });
-}
-
-function toggleLoadMore() {
-  const grid = document.getElementById('cardGrid');
-  const btn = document.getElementById('loadMoreBtn');
-  const collapsed = grid.classList.toggle('collapsed');
-  if (collapsed) {
-    updateFade();
-    btn.textContent = btn.getAttribute('data-' + lang + '-show');
-  } else {
-    grid.querySelectorAll('.card.faded, .card.hidden').forEach(c => c.classList.remove('faded', 'hidden'));
-    btn.textContent = btn.getAttribute('data-' + lang + '-hide');
+  function filter() {
+    var s = q.value.trim().toLowerCase(), any = false;
+    cards.forEach(function (c) {
+      c.hidden = !((cat === 'all' || c.dataset.cat === cat) && c.dataset.text.indexOf(s) > -1);
+      if (!c.hidden) any = true;
+    });
+    document.querySelectorAll('.group').forEach(function (g) { g.hidden = !g.querySelector('.card:not([hidden])'); });
+    document.getElementById('none').hidden = any;
   }
-}
-
-function updateReportLinks() {
-  const suffix = lang === 'en' ? '?lang=en' : '?lang=ko';
-  document.querySelectorAll('.card-report').forEach(a => {
-    const base = a.href.split('?')[0];
-    a.href = base + suffix;
+  function setLang(l) {
+    lang = l;
+    root.lang = l;
+    langBtn.textContent = l === 'en' ? 'KO' : 'EN';
+    document.querySelectorAll('[data-en][data-ko]').forEach(function (el) { el.textContent = el.getAttribute('data-' + l); });
+    q.placeholder = q.getAttribute('data-ph-' + l);
+    document.querySelectorAll('a.rep').forEach(function (a) { a.href = a.getAttribute('href').split('?')[0] + '?lang=' + l; });
+    themeLabel();
+  }
+  function themeLabel() { themeBtn.textContent = root.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark'; }
+  themeBtn.addEventListener('click', function () {
+    var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem('theme', t); } catch (e) {}
+    themeLabel();
   });
-}
-
-function filterCat(cat) {
-  document.querySelectorAll('.card').forEach(c => {
-    c.style.display = (cat === 'all' || c.dataset.cat === cat) ? '' : 'none';
+  langBtn.addEventListener('click', function () { setLang(lang === 'en' ? 'ko' : 'en'); });
+  q.addEventListener('input', filter);
+  document.querySelectorAll('.chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      cat = b.dataset.f;
+      document.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      filter();
+    });
   });
-  document.querySelectorAll('.chip').forEach(ch => {
-    const isAll = ch.getAttribute('data-en') === 'All 18 Skills';
-    const isCat = ch.getAttribute('data-en').toLowerCase() === cat;
-    ch.style.background = (cat === 'all' && isAll) || isCat
-      ? 'rgba(0,0,0,0.12)' : 'rgba(0,0,0,0.04)';
+  document.getElementById('copy').addEventListener('click', function () {
+    var btn = this, text = document.getElementById('cmd').textContent;
+    function done() { btn.textContent = 'copied'; setTimeout(function () { btn.textContent = 'copy'; }, 1200); }
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { if (document.execCommand('copy')) done(); } catch (e) {}
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
   });
-}
-
-filterCat('all');
-updateReportLinks();
-reorderCards();
-updateFade();
+  setLang('en');
+})();
 </script>
 </body>
 </html>
